@@ -1,46 +1,77 @@
-# Astro Starter Kit: Basics
+# DockerPage
+
+Base de desarrollo con Astro, TypeScript estricto, controles de calidad y pruebas de navegador. Está orientada a sitios frontend, especialmente contenido, landing pages y sitios estáticos; evalúa otras arquitecturas para aplicaciones con necesidades de interacción o servidor diferentes. La página inicial y su favicon son marcadores que deben adaptarse a cada proyecto.
+
+## Requisitos y puesta en marcha
+
+- Node.js de la versión indicada en `.nvmrc` (22.23.4); por ejemplo, con nvm: `nvm install` y `nvm use`.
+- npm y acceso al registro para instalar las dependencias.
+- La versión probada en CI es la de `.nvmrc`. Si Astro indica que Node no es compatible, ejecuta `nvm use` y comprueba `node --version`. El mínimo declarado en `package.json` no implica que CI pruebe todas las versiones superiores.
 
 ```sh
-npm create astro@latest -- --template basics
+npm ci
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+El servidor se ejecuta en primer plano y muestra los logs en la terminal. Para detenerlo, pulsa `Ctrl+C`. También puedes ejecutarlo en segundo plano y gestionarlo con estos comandos:
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+```sh
+npm run dev:background
+npm run dev:status
+npm run dev:logs
+npm run dev:stop
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Para trabajar con un build de producción, usar `npm run build` y `npm run preview`.
 
-## 🧞 Commands
+## Comprobaciones
 
-All commands are run from the root of the project, from a terminal:
+```sh
+npm run format:check  # formato
+npm run lint          # ESLint
+npm run check         # Astro y TypeScript
+npm run test:unit     # Vitest
+npm run test:e2e      # build y Playwright
+npm run test:e2e:built # Playwright sobre dist/ ya generado
+```
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+`npm run format` aplica el formato. Antes de ejecutar E2E por primera vez, instalar los navegadores con `npx playwright install chromium firefox webkit`; en Linux pueden necesitarse dependencias del sistema (`npx playwright install --with-deps chromium firefox webkit`). Para ejecutar un solo motor, usar `npm run test:e2e:built -- --project=chromium` después de compilar. Las pruebas E2E arrancan su propio servidor Vite de preview en el puerto 41327 y fallan si ya está ocupado. El reporte y las trazas se generan en `playwright-report/` y `test-results/` cuando corresponde.
 
-## 👀 Want to learn more?
+Vitest está preparado para `tests/unit/**/*.test.ts` y permite una suite vacía mientras no haya lógica que probar: un resultado correcto con cero pruebas no acredita cobertura. Añadir pruebas de comportamiento al incorporar funcionalidades, y extender las pruebas de navegador a los recorridos críticos. Las comprobaciones automáticas de accesibilidad no sustituyen la revisión manual.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Estructura
+
+- `src/pages/`, `src/layouts/`, `src/components/` y `src/assets/`: aplicación Astro.
+- `tests/e2e/`: pruebas del sitio compilado con Playwright y axe.
+- `tests/unit/`: ubicación de futuras pruebas unitarias.
+- `.github/workflows/ci.yml`: verificaciones de integración continua en GitHub Actions.
+- `.github/dependabot.yml`: actualizaciones semanales de npm y Actions en GitHub.
+
+## Variables y seguridad
+
+`.env.example` documenta las variables necesarias sin valores sensibles. Copiarlo a `.env` cuando el proyecto requiera variables. Los archivos `.env` están excluidos de Git; nunca añadir secretos al ejemplo ni a archivos públicos. Las variables expuestas al cliente son públicas. Consultar la [guía de variables de Astro](https://docs.astro.build/en/guides/environment-variables/) al incorporarlas.
+
+## Integración y despliegue
+
+El workflow ejecuta formato, lint, tipos, pruebas unitarias, build y E2E en cambios a `main` y pull requests. Configurar las reglas de protección de rama en GitHub para exigir los trabajos `quality`, `build` y `e2e`. Dependabot debe estar habilitado en el repositorio. Los informes de Playwright fallidos se conservan siete días.
+
+El proyecto genera actualmente un sitio estático en `dist/`. No hay plataforma de alojamiento ni despliegue automático configurados: elegir proveedor y adaptador solo cuando se conozcan los requisitos. Al establecer CD, añadir previews, gestión de secretos por entorno, verificación tras publicar y un procedimiento de reversión. Las reglas de protección, secret scanning y notificaciones se configuran en GitHub: su estado no queda garantizado por los archivos del repositorio. Consultar la [guía de despliegue de Astro](https://docs.astro.build/en/guides/deploy/).
+
+## Adaptar esta plantilla a un proyecto
+
+1. Cambiar el nombre y la descripción del paquete, la página inicial y el favicon. Actualizar los tests E2E asociados al contenido sustituido.
+2. Definir idioma, título y descripción en cada página mediante `Layout`. El slot `head` permite añadir metadatos propios. Configurar dominio, URL canónica, sitemap y política de indexación cuando se conozca el destino; no publicar valores de ejemplo.
+3. Añadir solo las variables necesarias a `.env.example`; al necesitarlas, considerar el esquema tipado de `astro:env` y documentar su disponibilidad en cliente y servidor.
+4. Elegir hosting y, si se necesita renderizado bajo demanda, el adaptador de Astro apropiado. Adaptar el servidor E2E al runtime y adaptador reales; el preview de Vite de esta plantilla sirve únicamente el build estático.
+5. Configurar protección de rama, Dependabot y, si están disponibles, secret scanning y push protection. Definir canal privado de seguridad conforme a [SECURITY.md](SECURITY.md).
+6. Definir licencia, política de soporte y proceso de despliegue y reversión según el proyecto.
+
+La guía para colaborar está en [CONTRIBUTING.md](CONTRIBUTING.md). El workflow `Dependency audit` revisa el árbol de dependencias cada semana y puede ejecutarse manualmente. Sus resultados requieren revisión; no modifica las dependencias.
+
+## Comprobaciones antes de publicar
+
+- Revisar idioma, metadatos, favicon, enlaces, contenido y política de indexación con el dominio definitivo.
+- Probar los recorridos críticos en Chromium, Firefox y WebKit, y revisar manualmente teclado, foco, contraste y lector de pantalla. WebKit de Playwright no sustituye una comprobación en Safari.
+- Medir el peso de imágenes y JavaScript, así como LCP, INP y CLS en móvil. Establecer presupuestos a partir de páginas representativas y, cuando exista tráfico, completar la medición de laboratorio con datos reales de usuarios.
+- Configurar en el proveedor cabeceras de seguridad y caché adecuadas, páginas de error, secretos por entorno, previsualizaciones y publicación. Verificar el sitio publicado y documentar cómo volver al despliegue anterior.
+- Definir licencia y condiciones de uso antes de compartir la plantilla; no se ha seleccionado ninguna por defecto.

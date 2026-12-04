@@ -1,0 +1,20 @@
+name: Error
+description: Informar de un problema reproducible
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Comportamiento observado y esperado
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Pasos para reproducir
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Entorno y datos adicionales
+      description: Versiones de Node y navegador, sistema operativo y logs sin secretos.
