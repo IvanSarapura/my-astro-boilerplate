@@ -39,9 +39,26 @@ npm run test:e2e:built # Playwright sobre dist/ ya generado
 
 Vitest está preparado para `tests/unit/**/*.test.ts` y permite una suite vacía mientras no haya lógica que probar: un resultado correcto con cero pruebas no acredita cobertura. Añadir pruebas de comportamiento al incorporar funcionalidades, y extender las pruebas de navegador a los recorridos críticos. Las comprobaciones automáticas de accesibilidad no sustituyen la revisión manual.
 
+La suite E2E inicial comprueba la página principal, sus metadatos y enlace, navegación por teclado, reglas automáticas de axe y ausencia de desbordamiento horizontal en dos tamaños de pantalla. Se ejecuta en Chromium, Firefox y WebKit; adapta las expectativas al cambiar el contenido inicial. En CI se usa un trabajador y se reintentan una vez las pruebas fallidas. `npm test` ejecuta únicamente las pruebas unitarias.
+
+## Páginas y layout
+
+La ruta `/` está definida en `src/pages/index.astro`. El layout compartido `src/layouts/Layout.astro` requiere `title` y `description`, acepta `lang` (por defecto `es`) y ofrece un slot `head` para metadatos adicionales. Sus estilos globales establecen tipografía, colores y foco visible; los estilos de la página están limitados a su componente. Consulta las guías de Astro para [rutas](https://docs.astro.build/en/guides/routing/), [componentes](https://docs.astro.build/en/basics/astro-components/) y [estilos](https://docs.astro.build/en/guides/styling/).
+
+El favicon usado por el layout es `public/favicon.svg` y su URL tiene en cuenta `BASE_URL`. Revisa también `public/favicon.ico` al adaptar los recursos de marca.
+
+## Actualización de dependencias
+
+Dependabot revisa semanalmente las dependencias npm y las GitHub Actions según [su configuración](.github/dependabot.yml). Agrupa las actualizaciones menores y parches de npm en un pull request y las de Actions en otro, incluidas sus versiones mayores. Las actualizaciones mayores de npm, incluidas las de `@types/node`, se proponen por separado. Las actualizaciones de seguridad, si están habilitadas en GitHub, se gestionan independientemente de estos grupos y del calendario semanal.
+
+Antes de fusionar un pull request, revisar sus cambios y notas de versión y comprobar que pasan `quality`, `build` y `e2e`. En un grupo de Actions, verificar la CI con todos los cambios combinados; para TypeScript, revisar la compatibilidad con Astro y las herramientas de lint. Contrastar las actualizaciones de `@types/node` con la versión de Node de `.nvmrc` para evitar usar tipos de API que no estén disponibles en el entorno probado.
+
+Las ramas de Dependabot no caducan al terminar la semana: los pull requests pendientes pueden permanecer abiertos y actualizarse. Tras fusionar o cerrar un pull request, revisar si su rama debe eliminarse; la eliminación automática depende de la configuración del repositorio en GitHub.
+
 ## Estructura
 
-- `src/pages/`, `src/layouts/`, `src/components/` y `src/assets/`: aplicación Astro.
+- `src/pages/` y `src/layouts/`: páginas y layout compartido de Astro.
+- `public/`: recursos estáticos, incluidos los favicons.
 - `tests/e2e/`: pruebas del sitio compilado con Playwright y axe.
 - `tests/unit/`: ubicación de futuras pruebas unitarias.
 - `.github/workflows/ci.yml`: verificaciones de integración continua en GitHub Actions.
@@ -55,6 +72,8 @@ Vitest está preparado para `tests/unit/**/*.test.ts` y permite una suite vacía
 
 El workflow ejecuta formato, lint, tipos, pruebas unitarias, build y E2E en cambios a `main` y pull requests. Configurar las reglas de protección de rama en GitHub para exigir los trabajos `quality`, `build` y `e2e`. Dependabot debe estar habilitado en el repositorio. Los informes de Playwright fallidos se conservan siete días.
 
+`quality` ejecuta formato, lint, comprobación de Astro y pruebas unitarias; `build` genera y guarda `dist/`; `e2e` descarga ese resultado y lo prueba en los tres navegadores. El workflow `Dependency audit` es independiente: ejecuta `npm audit --audit-level=high` semanalmente y bajo demanda, sin modificar dependencias. Su resultado y las alertas de seguridad deben revisarse por separado de la CI de cada pull request.
+
 El proyecto genera actualmente un sitio estático en `dist/`. No hay plataforma de alojamiento ni despliegue automático configurados: elegir proveedor y adaptador solo cuando se conozcan los requisitos. Al establecer CD, añadir previews, gestión de secretos por entorno, verificación tras publicar y un procedimiento de reversión. Las reglas de protección, secret scanning y notificaciones se configuran en GitHub: su estado no queda garantizado por los archivos del repositorio. Consultar la [guía de despliegue de Astro](https://docs.astro.build/en/guides/deploy/).
 
 ## Adaptar esta plantilla a un proyecto
@@ -66,7 +85,7 @@ El proyecto genera actualmente un sitio estático en `dist/`. No hay plataforma 
 5. Configurar protección de rama, Dependabot y, si están disponibles, secret scanning y push protection. Definir canal privado de seguridad conforme a [SECURITY.md](SECURITY.md).
 6. Definir licencia, política de soporte y proceso de despliegue y reversión según el proyecto.
 
-La guía para colaborar está en [CONTRIBUTING.md](CONTRIBUTING.md). El workflow `Dependency audit` revisa el árbol de dependencias cada semana y puede ejecutarse manualmente. Sus resultados requieren revisión; no modifica las dependencias.
+La guía para colaborar está en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Comprobaciones antes de publicar
 
