@@ -4,7 +4,7 @@ Base de desarrollo con Astro, TypeScript estricto, controles de calidad y prueba
 
 ## Requisitos y puesta en marcha
 
-- Node.js de la versión indicada en `.nvmrc` (22.23.4); por ejemplo, con nvm: `nvm install` y `nvm use`.
+- Node.js de la versión indicada en `.nvmrc` (26.14.0); por ejemplo, con nvm: `nvm install` y `nvm use`.
 - npm y acceso al registro para instalar las dependencias.
 - La versión probada en CI es la de `.nvmrc`. Si Astro indica que Node no es compatible, ejecuta `nvm use` y comprueba `node --version`. El mínimo declarado en `package.json` no implica que CI pruebe todas las versiones superiores.
 
