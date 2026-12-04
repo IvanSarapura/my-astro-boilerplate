@@ -1,4 +1,4 @@
-# DockerPage
+# Astro Boilerplate
 
 Base de desarrollo con Astro, TypeScript estricto, controles de calidad y pruebas de navegador. Está orientada a sitios frontend, especialmente contenido, landing pages y sitios estáticos; evalúa otras arquitecturas para aplicaciones con necesidades de interacción o servidor diferentes. La página inicial y su favicon son marcadores que deben adaptarse a cada proyecto.
 
